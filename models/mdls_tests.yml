@@ -1,0 +1,115 @@
+models:
+  - name: stg_customers
+    description: This is the stagging models of customers.
+    columns:
+      - name: customer_id
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_unique_id
+        data_tests:
+         - not_null
+
+
+  - name: stg_cust_location
+    description: This model have customers all the geographical information including LAT and LNG codes.
+    columns:
+      - name: zip_code
+        data_tests:
+          - not_null
+  
+          
+  - name: dim_customer
+    description: This is the final diamension model containing all the information of customers and thier location.
+    columns:
+      - name: customer_unique_id
+        data_tests:
+          - not_null
+
+  - name: stg_orders
+    description:  This model contains raw orders data at each order_id level.
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - not_null
+          - unique
+
+
+  - name: stg_order_items
+    description: This table contains the productwise information of all the orders.
+    columns:
+      - name: order_id
+        data_tests:
+        - relationships:
+            arguments: 
+              to: ref('stg_orders')
+              field: order_id
+      - name: product_id
+        data_tests:
+          - not_null
+      - name: seller_id
+        data_tests:
+          - not_null
+
+  - name: fct_orders
+    description: This is the fact table for orders containing information for each order along with its actuall value.
+    columns:
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments: 
+                to: ref('dim_customer')
+                field: customer_id   
+      - name: order_id
+        data_tests:
+          - relationships:
+              arguments: 
+                to: ref('stg_orders')
+                field: order_id
+      - name: product_id
+        data_tests:
+          - relationships:
+              arguments: 
+                to: ref('stg_products')
+                field: product_id
+      - name: seller_id
+        data_tests:
+         - relationships:
+            arguments:
+              to: ref('stg_order_items')
+              field: seller_id
+
+  - name: stg_products
+    description: This table contains all the information for each product.
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fct_products
+    description: This table contains the product information along with count of orders and total value.
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+                
+
+  - name: stg_payments
+    description: this is the table for payments information.
+    columns:
+      - name: order_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fct_orders')
+                field: order_id
+          
+  
+
+    
